@@ -1,0 +1,8 @@
+{
+  "full": {
+    "min_accuracy": 0.9,
+    "min_survival": 0.9
+  },
+  "min_accuracy_gain_over_none": 0.5,
+  "max_tokens": 130
+}
