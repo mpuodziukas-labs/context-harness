@@ -1,15 +1,14 @@
 name: ci
-on:
-  push:
-  pull_request:
+on: [push, pull_request]
 jobs:
-  verify:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with:
-          python-version: "3.x"
-      - run: python -m pip install pytest
-      - run: sudo apt-get install -y shellcheck
-      - run: bash scripts/verify.sh
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements-dev.txt
+      - run: make test
+      - run: make mutants
+      - run: make regen && git diff --exit-code README.md
+      - run: sudo apt-get install -y shellcheck && bash scripts/verify.sh

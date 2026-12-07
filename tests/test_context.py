@@ -89,6 +89,20 @@ def test_compress_keeps_every_protected_fact():
     assert {"450", "acme-12", "not"} <= protected_facts(out)
 
 
+def test_compress_keeps_a_sentence_whose_only_fact_is_never():
+    text = "Intro sentence here. Refunds never post on weekends. Filler words follow one two three four five six."
+    out, did = compress(text, 6)
+    assert did
+    assert "never" in out.lower()
+    assert "Filler" not in out
+
+
+def test_compress_never_drops_a_sentence_that_carries_a_fact():
+    text = "Intro sentence here. Limit is 450 units. Filler words follow one two three four five six."
+    out, did = compress(text, 3)
+    assert did and "450" in out
+
+
 def test_compress_falls_back_when_nothing_is_droppable():
     text = "Limit is 450. Never above 12."
     out, did = compress(text, 2)
