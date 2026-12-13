@@ -93,7 +93,7 @@ make regen      # rebuilds the generated README blocks from code
 ## Verify in 60s
 
 ```
-python3 -m pip install -r requirements-dev.txt
+python3 -m pip install --require-hashes -r requirements-dev.txt
 make test
 bash scripts/verify.sh   # adds the gate run, byte-identical receipt and shellcheck
 ```
