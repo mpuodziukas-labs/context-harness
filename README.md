@@ -14,6 +14,12 @@ Python 3 standard library only. `pytest` is the single test dependency, pinned i
 
 A long-context LLM call fails quietly: the budget overflows and the tail is cut, a pinned instruction is dropped, a compressor deletes the one number that mattered, a web snippet is read as an instruction. None of these raise an error. This repo makes each one a checked, testable property, and measures what each technique buys on a fixed fixture before any model is involved.
 
+## Quickstart
+
+```sh
+make test
+```
+
 ## Honesty Statement
 
 All tasks are synthetic and the solver is a deterministic stub that answers only from the packed context; no model is called. The ablation shows what each technique does on this fixture. It does not show how a real model would respond to the same contexts. See Limitations.
