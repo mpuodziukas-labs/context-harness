@@ -1,12 +1,12 @@
 # context-harness
 
-Proves: context engineering (budget packing, edge ordering, fidelity-checked compression, dedupe, trust fencing) and harness engineering (task/solver/scorer split, cassette replay, ablation, thresholds gate, mutation-style selftest) work end to end with no model call and no network.
+Shows: context engineering (budget packing, edge ordering, fidelity-checked compression, dedupe, trust fencing) and harness engineering (task/solver/scorer split, cassette replay, ablation, thresholds gate, mutation-style selftest) work end to end with no model call and no network.
 
 [![CI](https://github.com/mpuodziukas-labs/context-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/mpuodziukas-labs/context-harness/actions/workflows/ci.yml)
 
 Result: `make test` prints `selftest 5/5`.
 
-Quickstart: `make test` (details: [Verify in 60s](#verify-in-60s)).
+Quickstart: `make test` (details: [Run it in 60s](#verify-in-60s)).
 
 Python 3 standard library only. `pytest` is the single test dependency, pinned in `requirements-dev.txt`.
 
@@ -79,7 +79,7 @@ make mutants    # plants 12 defects in a scratch copy, each must turn the tests 
 make regen      # rebuilds the generated README blocks from code
 ```
 
-`SPEC.md` lists each claim with the command that proves it.
+`SPEC.md` lists each claim with the command that shows it.
 
 ## Selftest
 
@@ -90,7 +90,7 @@ make regen      # rebuilds the generated README blocks from code
 - compression loses a number
 - cassette miss passes silently
 
-## Verify in 60s
+## Run it in 60s
 
 ```
 python3 -m pip install --require-hashes -r requirements-dev.txt
