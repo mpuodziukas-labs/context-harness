@@ -1,6 +1,28 @@
 # context-harness
 
-Shows: context engineering (budget packing, edge ordering, fidelity-checked compression, dedupe, trust fencing) and harness engineering (task/solver/scorer split, cassette replay, ablation, thresholds gate, mutation-style selftest) work end to end with no model call and no network.
+Shows: context engineering (budget packing, edge ordering, fidelity-checked compression, dedupe, trust fencing) and harness engineering (task/solver/scorer split, cassette replay, ablation, thresholds gate, mutation-style selftest). Both work end to end with no model call and no network.
+
+<!-- if-then:begin sha=8e5e3187 -->
+Fails when a context-packing ablation drops below a pinned accuracy or token threshold.
+
+| if | then | expect |
+|---|---|---|
+| you want to see a planted threshold (minimum accuracy raised to 1.1) turn the gate RED | run `bash scripts/planted-demo.sh` | exit 1, last lines below |
+
+```text
+| +order | 0/24 (0.0) | 24/24 (1.0) | 130.0 |
+| +compress | 24/24 (1.0) | 24/24 (1.0) | 130.0 |
+| +dedupe | 24/24 (1.0) | 0/24 (0.0) | 130.0 |
+| +fence | 0/24 (0.0) | 0/24 (0.0) | 130.0 |
+GATE RED: full accuracy 1.0 < 1.1
+```
+
+| caught | limit |
+|---|---|
+| GATE RED: full accuracy 1.0 < 1.1; full config scored 24/24 (1.0) accuracy | Tasks are synthetic and the solver is a deterministic stub, so results say nothing about any real model. |
+
+Exit 1 here is the gate holding this repo's own planted cases. It does not grade any other result.
+<!-- if-then:end -->
 
 [![CI](https://github.com/mpuodziukas-labs/context-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/mpuodziukas-labs/context-harness/actions/workflows/ci.yml)
 
@@ -12,7 +34,7 @@ Python 3 standard library only. `pytest` is the single test dependency, pinned i
 
 ## The problem
 
-A long-context LLM call fails quietly: the budget overflows and the tail is cut, a pinned instruction is dropped, a compressor deletes the one number that mattered, a web snippet is read as an instruction. None of these raise an error. This repo makes each one a checked, testable property, and measures what each technique buys on a fixed fixture before any model is involved.
+A long-context LLM call fails quietly. The budget overflows and the tail is cut. A pinned instruction is dropped. A compressor deletes the one number that mattered. A web snippet is read as an instruction. None of these raise an error. This repo makes each one a checked, testable property, and measures what each technique buys on a fixed fixture before any model is involved.
 
 ## Quickstart
 
@@ -26,8 +48,8 @@ All tasks are synthetic and the solver is a deterministic stub that answers only
 
 ## What is inside
 
-- `context.py`: `pack` (priority order, never over budget, pinned items kept or `BudgetError`), `order` (best items at both edges), `compress` (extractive; every number, id and negation must survive or the original text is returned), `dedupe` / `drop_stale` (sha256 and timestamp), `render` (untrusted segments are fenced as data, markers escaped, never merged into instructions).
-- `harness.py`: tasks, a stub solver that answers only from the packed context, a cassette keyed by `sha256(prompt + params)` (a missing entry fails closed, exit 2), the ablation table, a receipt, and the thresholds gate (exit 1 on breach).
+- `context.py` holds five functions. `pack` (priority order, never over budget, pinned items kept or `BudgetError`). `order` (best items at both edges). `compress` (extractive; every number, id and negation must survive or the original text is returned). `dedupe` / `drop_stale` (sha256 and timestamp). `render` (untrusted segments are fenced as data, markers escaped, never merged into instructions).
+- `harness.py` holds the tasks and a stub solver that answers only from the packed context. It also holds a cassette keyed by `sha256(prompt + params)` (a missing entry fails closed, exit 2). It holds the ablation table and a receipt. It holds the thresholds gate (exit 1 on breach).
 - `thresholds.json`: floors set below the measured run.
 - `scripts/verify.sh`: pytest, selftest, gate, byte-identical receipt check, shellcheck.
 - `Makefile`, `mutants.py`, `regen.py`, `scrub.py`, `SPEC.md`: the test, mutation, README regeneration, address-scrub and claim-to-command entry points.
@@ -55,7 +77,7 @@ Synthetic tasks, a deterministic stub solver, and a synthetic U-shaped position 
 | +fence | 0/24 (0.0) | 0/24 (0.0) | 130.0 |
 <!-- /regen:ablation -->
 
-Read it honestly: in this fixture `-pack` and `-dedupe` cost nothing because compression already frees enough room, so those techniques are redundant here, not proven useless. On the first task, `-fence` fails because the injected untrusted segment wins, and `-order` fails because a distractor at an edge outscores the target left mid-context.
+Read it honestly: in this fixture `-pack` and `-dedupe` cost nothing because compression already frees enough room. Those techniques are redundant here, not proven useless. On the first task, `-fence` fails because the injected untrusted segment wins. `-order` fails because a distractor at an edge outscores the target left mid-context.
 
 ## Limitations
 

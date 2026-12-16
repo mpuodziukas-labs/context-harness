@@ -1,0 +1,5 @@
+framework	control_id	gate	title
+NIST-800-53r5	SI-10	fenced	Information Input Validation
+NIST-AI-RMF	MEASURE 2.7	fenced	AI systems evaluated for trustworthy characteristics
+NIST-AI-RMF	MEASURE 2.3	gate	AI systems evaluated for trustworthy characteristics
+NIST-800-53r5	SA-11	selftest	Developer Testing and Evaluation

@@ -10,3 +10,7 @@
 - 2026-12-08 docs: README states its result line
 - 2026-12-07 feat: senior pass, spec, make test, mutants, regen
 - 2026-11-06 feat: initial public release
+## 2026-12-16
+
+- docs: first-screen if/then block, control map with OSCAL file, plainer README prose
+
